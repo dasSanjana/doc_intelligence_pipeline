@@ -64,7 +64,8 @@ LLMs can misread or invent numbers, so `validator.py` adds a few heuristic check
  ┌────────────────────────────────────┐
  │ validator.py                       │
  │ numeric grounding · language       │
- │ fallback · confidence score        │
+ │ fallback · hollow-output check ·   │
+ │ confidence score                   │
  └─────────────────┬──────────────────┘
                    │ validated result
                    ▼

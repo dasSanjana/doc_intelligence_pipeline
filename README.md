@@ -3,6 +3,18 @@
 Turn PDFs, Word files and images into structured JSON, **fully offline**. DocuMind uses a local vision-language model (via [Ollama](https://ollama.com)), checks the extracted numbers against the source text, and gives you a Streamlit UI to review and correct the result before exporting.
  
 ![DocuMind Demo](assets/demo.gif)
+<details>
+<summary><strong>Click to view more extraction screenshots</strong></summary>
+<br>
+
+| | |
+|---|---|
+| ![Output 1](assets/image.png) | ![Output 2](assets/image_2.png) |
+| ![Output 3](assets/image_3.png) | ![Output 4](assets/image_4.png) |
+| ![Output 5](assets/image_5.png) | ![Output 6](assets/image_6.png) |
+| ![Output 7](assets/image_7.png) | |
+
+</details>
  
 **Why local?** Invoices, resumes and forms are sensitive. Nothing leaves your machine and no API key is needed.
  
@@ -80,7 +92,7 @@ doc_intelligence_pipeline/
  
 ## Quick start
  
-**Requirements:** Python 3.11+, [Ollama](https://ollama.com/download) installed and running, and enough RAM for a 7B model (tested locally on a MacBook Air with 8 GB / 16 GB unified memory).
+**Requirements:** Python 3.11+, [Ollama](https://ollama.com/download) installed and running, and enough RAM for a 7B model (tested locally on a MacBook Air with 16 GB unified memory).
  
 ```bash
 # 1. Pull the model

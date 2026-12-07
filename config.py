@@ -27,7 +27,7 @@ MODEL_OPTIONS = {
 }
 
 # Cloud Gemini settings (used automatically on Streamlit Cloud)
-GEMINI_MODEL = "gemini-3.5-flash-lite"
+GEMINI_MODEL = "gemini-2.5-flash"
 
 MODEL_NAME = 'qwen2.5vl:7b'
 OLLAMA_URL = 'http://localhost:11434'

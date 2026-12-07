@@ -28,7 +28,7 @@ Turn PDFs, Word files and images into structured JSON, **fully offline**. DocuMi
   - *Scanned:* page rendered to an image and transcribed by `qwen2.5vl:7b`.
   - *Hybrid:* native text combined with text read from embedded images.
 - **Reads DOCX fully:** paragraphs, tables (kept as `|`-delimited rows) and embedded images.
-- **Extracts flexible JSON.** The fields inside `extracted_data` are not fixed, so one pipeline works for invoices, resumes, forms, receipts and certificates. The top level is fixed and validated with Pydantic v2: `doc_type`, `language`, `total_pages`, `extracted_data`.
+- **Auto-detects document type & extracts flexible JSON:** Automatically classifies any uploaded file (`doc_type` — e.g., invoice, resume, receipt, certificate, form, or medical report) with zero manual template selection, adapting the nested `extracted_data` fields to fit the document while enforcing a fixed top-level Pydantic v2 envelope (`doc_type`, `language`, `total_pages`, `extracted_data`).
 - **Checks its own output** (see below), then lets a human fix anything flagged.
  
 ## How validation works

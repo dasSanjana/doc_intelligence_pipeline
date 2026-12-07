@@ -1,0 +1,26 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Generated pipeline outputs & local scratch scripts
+data_out/
+
+
+# Environment secrets & local editor/agent metadata
+.env
+.env.*
+.agents/
+.vscode/
+
+# macOS system files
+.DS_Store

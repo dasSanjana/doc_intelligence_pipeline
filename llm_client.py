@@ -9,15 +9,34 @@ from config import (
     MODEL_OPTIONS,
     PROVIDER,
 )
+import os
+from pathlib import Path
+from typing import Type
+from pydantic import BaseModel
 
+
+
+def _get_gemini_key() -> str | None:
+    key = os.getenv("GEMINI_API_KEY", "").strip()
+    if key:
+        return key
+    try:
+        import streamlit as st
+        secret_key = st.secrets.get("GEMINI_API_KEY", "")
+        if secret_key and str(secret_key).strip():
+            return str(secret_key).strip()
+    except Exception:
+        pass
+    return None
 
 def transcribe_image(image_source: Path | bytes, prompt: str) -> str:
-    """Runs OCR transcription using either local Ollama or Gemini API."""
-    if PROVIDER == "gemini":
+    """Runs OCR transcription using either Gemini API (if key is set) or local Ollama."""
+    api_key = _get_gemini_key()
+    if api_key:
         from google import genai
         from google.genai import types
 
-        client = genai.Client(api_key=GEMINI_API_KEY)
+        client = genai.Client(api_key=api_key)
         img_bytes = (
             Path(image_source).read_bytes()
             if isinstance(image_source, (str, Path))
@@ -41,7 +60,6 @@ def transcribe_image(image_source: Path | bytes, prompt: str) -> str:
         options=MODEL_OPTIONS,
     )
     return response.message.content.strip()
-
 
 def generate_structured_json(prompt: str, schema: Type[BaseModel]) -> str:
     """Generates schema-validated JSON string using either Ollama or Gemini API."""

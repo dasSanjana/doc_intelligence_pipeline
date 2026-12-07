@@ -10,8 +10,7 @@ from config import GEMINI_MODEL, MODEL_NAME, MODEL_OPTIONS
 # Primary model first, followed by stable GA fallbacks if 503/429 occurs
 GEMINI_FALLBACK_MODELS = [
     GEMINI_MODEL,
-    "gemini-2.5-flash-lite",
-    "gemini-2.5-flash",
+    "gemini-3.5-flash",
 ]
 
 
@@ -30,7 +29,7 @@ def _get_gemini_key() -> str | None:
 
 
 def _call_gemini_with_fallback(api_key: str, contents, config) -> str:
-    """Retries transient 503/429 spikes with jitter and falls back across Gemini models."""
+    """Retries transient 503/429 spikes with jitter and falls back across Gemini 3.5 models."""
     from google import genai
     from google.genai.errors import APIError
 
@@ -38,7 +37,7 @@ def _call_gemini_with_fallback(api_key: str, contents, config) -> str:
     last_err: Exception | None = None
 
     for model_name in dict.fromkeys(GEMINI_FALLBACK_MODELS):
-        for attempt in range(3):
+        for attempt in range(4):
             try:
                 response = client.models.generate_content(
                     model=model_name,
@@ -48,13 +47,15 @@ def _call_gemini_with_fallback(api_key: str, contents, config) -> str:
                 return (response.text or "").strip()
             except APIError as e:
                 last_err = e
+                if e.code == 404:
+                    # Model unavailable for this key; skip straight to next fallback model
+                    break
                 if e.code in (429, 500, 502, 503, 504):
-                    time.sleep((2 ** attempt) + random.uniform(0.2, 1.0))
+                    time.sleep((2 ** attempt) + random.uniform(0.3, 1.2))
                     continue
                 raise
 
     raise RuntimeError(f"All Gemini models unavailable after retries: {last_err}")
-
 
 def transcribe_image(image_source: Path | bytes, prompt: str) -> str:
     """Runs OCR transcription using Gemini API (if key is set) or local Ollama."""

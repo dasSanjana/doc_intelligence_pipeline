@@ -1,33 +1,13 @@
 from ollama import ChatResponse
 from pathlib import Path
-from dotenv import load_dotenv
-import os
 
-load_dotenv()
 
-def _get_gemini_key() -> str | None:
-    key = os.getenv("GEMINI_API_KEY")
-    if key:
-        return key
-    try:
-        import streamlit as st
-        return st.secrets.get("GEMINI_API_KEY")
-    except Exception:
-        return None
-
-GEMINI_API_KEY = _get_gemini_key()
-PROVIDER = "gemini" if GEMINI_API_KEY else "ollama"
-
-# Local Ollama settings
-MODEL_NAME = "qwen2.5vl:7b"
 OLLAMA_URL = "http://localhost:11434"
 MODEL_OPTIONS = {
     "temperature": 0.1,
     "num_ctx": 8192,
 }
 
-# Cloud Gemini settings (used automatically on Streamlit Cloud)
-GEMINI_MODEL = "gemini-3.5-flash-lite"
 
 MODEL_NAME = 'qwen2.5vl:7b'
 OLLAMA_URL = 'http://localhost:11434'

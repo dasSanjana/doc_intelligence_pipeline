@@ -13,7 +13,62 @@ def inner_check(data:Any) -> bool:
    if isinstance(data,list):
       return any(inner_check(item) for item in data)
    return data is not None and str(data).strip()!= ""
-       
+
+   import re
+import unicodedata
+
+
+def infer_language_fallback(raw_response: dict, extracted_data: dict) -> str:
+    """Deterministically infers language from Unicode script & common Latin cues when LLM returns 'unknown'."""
+    raw_text = " ".join(p.get("content", "") for p in raw_response.get("pages", []))
+    combined = f"{raw_text} {extracted_data}".strip()
+    if not combined:
+        return "unknown"
+
+    #  Checking Unicode script blocks for non-Latin scripts (Indian & global)
+    script_counts: dict[str, int] = {}
+    for ch in combined:
+        if ch.isalpha():
+            name = unicodedata.name(ch, "")
+            for script, label in (
+                ("DEVANAGARI", "Hindi"),
+                ("BENGALI", "Bengali"),
+                ("ORIYA", "Odia"),
+                ("TAMIL", "Tamil"),
+                ("TELUGU", "Telugu"),
+                ("KANNADA", "Kannada"),
+                ("MALAYALAM", "Malayalam"),
+                ("GUJARATI", "Gujarati"),
+                ("GURMUKHI", "Punjabi"),
+                ("ARABIC", "Arabic"),
+                ("CJK", "Chinese"),
+                ("HANGUL", "Korean"),
+                ("HIRAGANA", "Japanese"),
+                ("KATAKANA", "Japanese"),
+                ("CYRILLIC", "Russian"),
+            ):
+                if script in name:
+                    script_counts[label] = script_counts.get(label, 0) + 1
+                    break
+
+    if script_counts:
+        return max(script_counts, key=script_counts.get)
+
+    # 2. Check Latin-script English cues (common stopwords & invoice/resume/form terms)
+    latin_words = re.findall(r"[a-zA-Z]{2,}", combined.lower())
+    if not latin_words:
+        return "unknown"
+
+    english_markers = {
+        "the", "and", "for", "with", "from", "date", "total", "amount",
+        "invoice", "name", "address", "phone", "email", "experience",
+        "education", "skills", "tax", "subtotal", "page", "number", "no",
+    }
+    hits = sum(1 for w in latin_words if w in english_markers)
+    if hits >= 2 or (len(latin_words) >= 5 and hits / len(latin_words) >= 0.08):
+        return "English"
+
+    return "unknown"    
 
 def extract_numeric(data:Any) -> set[str]:
    """Extracting number from the llm output to check if it hallucinated"""
@@ -102,6 +157,10 @@ def validate_extraction(extracted : Extracted , raw_response : dict) -> Extracte
    grounding_errors = checking(extracted.extracted_data, raw_response)
    if grounding_errors:
         extracted.validation_errors.extend(grounding_errors)
+   if not extracted.language or extracted.language.strip().lower() in {"unknown", "n/a", "none", ""}:
+        inferred = infer_language_fallback(raw_response, extracted.extracted_data)
+        if inferred != "unknown":
+            extracted.language = inferred
    if extracted.doc_type == "unknown":
        extracted.validation_errors.append("Document category could not be determined")
    pages = raw_response.get("pages", [])

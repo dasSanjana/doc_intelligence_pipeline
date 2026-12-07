@@ -6,7 +6,7 @@ from schemas import LLMExtraction , Extracted
 from document_loader import doc_loader
 import sys
 from pydantic import ValidationError
-from llm_client import generate_structured_json
+
 
 def format_for_llm(pages:list[dict]) -> str:
     formatted_pages = []
@@ -33,7 +33,6 @@ Analyze the provided document text and return a valid JSON object matching the r
 """
 
 def main_extraction(raw_response:dict) -> Extracted:
-    raw_json = generate_structured_json(SYSTEM_PROMPT, LLMExtraction)
     file_name = raw_response.get("file","")
     pages = raw_response.get("pages",[])
     try:

@@ -12,13 +12,15 @@ from docx.table import Table
 import zipfile
 import pymupdf
 
-from llm_client import transcribe_image
-
-def image_transcriber(image_source: Path | bytes) -> str:
-    return transcribe_image(
-        image_source,
-        "Transcribe all visible text in this image accurately.",
+def image_transcriber(image_source : Path | bytes) -> str:
+    '''HELPS TO EXTRACT IMAGE CONTENT'''
+    response : ChatResponse = chat(
+            model= MODEL_NAME,
+            messages = [{'role' : 'user' , 'content': 'Transcribe all visible text in this image accurately.', 'images': [image_source]}],
+            options= MODEL_OPTIONS        
     )
+    
+    return response.message.content.strip()
 
 
 
@@ -148,5 +150,6 @@ def doc_loader(file_path : str | Path) -> str:
         return txt_extractor(path)
     else:
         raise ValueError(f"Unsupported file format: {file_type}")
+
 
 

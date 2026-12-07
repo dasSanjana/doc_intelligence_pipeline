@@ -183,10 +183,6 @@ Prints the validated JSON and saves it to `data_out/<filename>.json`.
 ```
  
 ## Performance and results
- 
-<!-- TODO: fill in with real numbers, even a small test is valuable -->
- 
-## Evaluation & Benchmarks
 
 - **Tested on:** 16 documents, including real-world financial and official records (bank passbooks, mutual fund SIP statements, certificates) alongside digital/scanned PDFs, DOCX files, and noisy images *(private records excluded from the repository for privacy)*
 - **Extraction Quality & Confidence:** Up to **95% confidence** (`0.95` score) across structured financial statements and certificates, with regex numeric grounding verifying monetary figures, dates, and folio/certificate numbers against source text

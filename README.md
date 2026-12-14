@@ -2,7 +2,7 @@
  
 Turn PDFs, Word files and images into structured JSON, **fully offline**. DocuMind uses a local vision-language model (via [Ollama](https://ollama.com)), checks the extracted numbers against the source text, and gives you a Streamlit UI to review and correct the result before exporting.
  
-![DocuMind Demo](assets/demo.mp4)
+![DocuMind Demo](assets/sample.gif)
  
 **Why local?** Invoices, resumes and forms are sensitive. Nothing leaves your machine and no API key is needed.
  

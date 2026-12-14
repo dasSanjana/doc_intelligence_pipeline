@@ -2,7 +2,7 @@
  
 Turn PDFs, Word files and images into structured JSON, **fully offline**. DocuMind uses a local vision-language model (via [Ollama](https://ollama.com)), checks the extracted numbers against the source text, and gives you a Streamlit UI to review and correct the result before exporting.
  
-![DocuMind Demo](assets/demo.mp4)
+![DocuMind Demo](assets/demo.gif)
  
 **Why local?** Invoices, resumes and forms are sensitive. Nothing leaves your machine and no API key is needed.
  
@@ -16,7 +16,7 @@ Turn PDFs, Word files and images into structured JSON, **fully offline**. DocuMi
   - *Scanned:* page rendered to an image and transcribed by `qwen2.5vl:7b`.
   - *Hybrid:* native text combined with text read from embedded images.
 - **Reads DOCX fully:** paragraphs, tables (kept as `|`-delimited rows) and embedded images.
-- **Extracts flexible JSON.** The fields inside `extracted_data` are not fixed, so one pipeline works for invoices, resumes, forms, receipts and certificates. The top level is fixed and validated with Pydantic v2: `doc_type`, `language`, `total_pages`, `extracted_data`.
+- **Auto-detects document type & extracts flexible JSON:** Automatically classifies any uploaded file (`doc_type` — e.g., invoice, resume, receipt, certificate, form, or medical report) with zero manual template selection, adapting the nested `extracted_data` fields to fit the document while enforcing a fixed top-level Pydantic v2 envelope (`doc_type`, `language`, `total_pages`, `extracted_data`).
 - **Checks its own output** (see below), then lets a human fix anything flagged.
  
 ## How validation works
@@ -52,7 +52,8 @@ LLMs can misread or invent numbers, so `validator.py` adds a few heuristic check
  ┌────────────────────────────────────┐
  │ validator.py                       │
  │ numeric grounding · language       │
- │ fallback · confidence score        │
+ │ fallback · hollow-output check ·   │
+ │ confidence score                   │
  └─────────────────┬──────────────────┘
                    │ validated result
                    ▼
@@ -80,7 +81,7 @@ doc_intelligence_pipeline/
  
 ## Quick start
  
-**Requirements:** Python 3.11+, [Ollama](https://ollama.com/download) installed and running, and enough RAM for a 7B model (tested locally on a MacBook Air with 8 GB / 16 GB unified memory).
+**Requirements:** Python 3.11+, [Ollama](https://ollama.com/download) installed and running, and enough RAM for a 7B model (tested locally on a MacBook Air with 16 GB unified memory).
  
 ```bash
 # 1. Pull the model
@@ -121,63 +122,53 @@ Prints the validated JSON and saves it to `data_out/<filename>.json`.
  
 ```json
 {
-  "file_name": "file.jpeg",
+  "file_name": "wordpress-pdf-invoice-plugin-sample.pdf",
   "total_pages": 1,
-  "doc_type": "medical_report",
+  "doc_type": "invoice",
   "language": "English",
   "extracted_data": {
-    "office": {
-      "name": "OFFICE OF THE MEDICAL EXAMINER",
-      "location": {
-        "address": "1360 INDIAN LAKE ROAD, DAYTONA BEACH, FL 32124-1001",
-        "districts": [
-          "7 & 24"
-        ],
-        "counties": [
-          "VOLUSIA & SEMINOLE COUNTIES"
-        ]
+    "from": {
+      "name": "DEMO - Sliced Invoices",
+      "address": "Suite 5A-1204, 123 Somewhere Street, Your City AZ 12345",
+      "email": "admin@slicedinvoices.com"
+    },
+    "to": {
+      "name": "Test Business",
+      "address": "123 Somewhere St, Melbourne, VIC 3000",
+      "email": "test@test.com"
+    },
+    "invoice": {
+      "number": "INV-3337",
+      "order_number": "12345",
+      "date": "January 25, 2016",
+      "due_date": "January 31, 2016",
+      "total_due": "$93.50"
+    },
+    "items": [
+      {
+        "quantity": "1.00",
+        "service": "Web Design",
+        "rate": "$85.00",
+        "adjustment": "0.00%",
+        "sub_total": "$85.00"
       }
+    ],
+    "tax": "$8.50",
+    "total": "$93.50",
+    "bank": {
+      "account_number": "1234 1234",
+      "bsb": "4321 432"
     },
-    "patient": {
-      "name": "Martha, Trayvon",
-      "medical_examiner": "12-24-043",
-      "date_of_birth": "February 5, 1995",
-      "age": "17 Years",
-      "race": "Black",
-      "sex": "Male"
+    "payment_terms": {
+      "due_within": "30 days",
+      "late_fee": "5% per month"
     },
-    "death_details": {
-      "date_of_death_found": "February 26, 2012",
-      "county": "Seminole",
-      "date_of_exam": "February 27, 2012",
-      "time_of_exam": "1030 Hours"
-    },
-    "diagnoses_and_findings": {
-      "penetrating_gunshot_wound_of_the_chest": {
-        "entrance": "Left chest, intermediate range",
-        "path_of_projectile": "Skin, left anterior 5th intercostal space, pericardial sac, right ventricle of heart, and right lower lobe of lung",
-        "direction_of_projectile": "Directly, front to back",
-        "exit": "None, fragments of projectile recovered in pericardial sac and right pleural cavity",
-        "associated_injuries": "Entrance wound; perforations of pericardial sac, right ventricle of heart, right lower lobe of lung with bilateral pleural hemorrhage",
-        "postmortem_radiograph": "Metallic fragments of projectile identified"
-      }
-    },
-    "cause_of_death": "Gunshot Wound of Chest",
-    "manner_of_death": "Homicide",
-    "incident_occurred": "Shot by another person",
-    "signature": {
-      "name": "Shoping Bao, M.D.",
-      "date": "03/15/12",
-      "title": "Associate Medical Examiner"
-    },
-    "additional_information": {
-      "xc": "State Attorney's Office",
-      "sanford_police_department": null,
-      "accreditation": "Accredited by the National Association of Medical Examiners"
+    "footer": {
+      "message": "Thanks for choosing DEMO - Sliced Invoices | admin@slicedinvoices.com"
     }
   },
   "validation_errors": [],
-  "confidence_score": 0.99,
+  "confidence_score": 1.0,
   "is_valid": true
 }
 ```

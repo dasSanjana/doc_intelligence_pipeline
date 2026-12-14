@@ -177,7 +177,7 @@ Prints the validated JSON and saves it to `data_out/<filename>.json`.
 
 - **Tested on:** 16 documents, including real-world financial and official records (bank passbooks, mutual fund SIP statements, certificates) alongside digital/scanned PDFs, DOCX files, and noisy images *(private records excluded from the repository for privacy)*
 - **Extraction Quality & Confidence:** Up to **95% confidence** (`0.95` score) across structured financial statements and certificates, with regex numeric grounding verifying monetary figures, dates, and folio/certificate numbers against source text
-- **Speed on MacBook Air (Apple Silicon):** **~14.5 – 18.0 seconds per page** using `qwen2.5vl:7b` locally via Ollama (`14.5s` on a single-page scanned PDF; `18.0s/page` on a 4-page multi-layout PDF)
+- **Speed on MacBook Air (Apple Silicon):** **~10.5 – 12.0 seconds per page** using `qwen2.5vl:7b` locally via Ollama (`14.5s` on a single-page scanned PDF; `18.0s/page` on a 4-page multi-layout PDF)
  
 ## Limitations
  
@@ -194,4 +194,4 @@ Ollama (`qwen2.5vl:7b`) · PyMuPDF · python-docx · Pydantic v2 · Streamlit ·
 ## Why I built this
 
 I built DocuMind to turn messy, real-world files—scanned PDFs, Word documents with embedded tables, and low-contrast images—into reliable JSON completely offline, without sending sensitive records to cloud APIs or maintaining rigid per-template schemas. Along the way, I learned that local vision-language models need deterministic guardrails around them: routing digital pages directly to rule-based parsers saves huge amounts of latency, and regex numeric grounding plus Unicode script checks catch subtle OCR hallucinations and missing metadata that prompts alone cannot prevent.
-To verify real-world reliability without compromising privacy, I benchmarked the pipeline locally on sensitive personal records—including bank passbooks, SIP investment statements, and official certificates—achieving up to 95% confidence while keeping all data 100% air-gapped on-device.
+To verify real-world reliability without compromising privacy, I benchmarked the pipeline locally on sensitive personal records—including bank passbooks, SIP investment statements, and official certificates—achieving up to 95% confidence while keeping all data on-device.
